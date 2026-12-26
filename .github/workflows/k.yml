@@ -3,7 +3,7 @@ on: { push: { branches: [kimi-save-check] } }
 permissions: { contents: read }
 jobs:
   go:
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3], os: [windows-latest], save: [as-is, with-retry] } }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3], os: [windows-latest], save: [fix-branch] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults: { run: { shell: bash } }
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: probe, persist-credentials: false }
       - uses: actions/checkout@v4
-        with: { repository: MoonshotAI/kimi-code, ref: be117e0749991bbda08cd27f0ea8cb9b3916b32b, path: kimi, persist-credentials: false }
+        with: { repository: wey-gu/kimi-code, ref: fix/account-save-retry-windows, path: kimi, persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Set up the account package alone
@@ -32,3 +32,9 @@ jobs:
                   await new Promise((r) => setTimeout(r, 10));
                 }`))'
       - run: cd acct && ROUNDS=3000 node --import tsx probe.ts
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: kimi/package.json }
+      - name: Account package tests on Windows
+        run: |
+          cd kimi && pnpm install --frozen-lockfile --ignore-scripts --filter "@moonshot-ai/kimi-code-account..." --filter .
+          cd packages/account && ../../node_modules/.bin/vitest run
