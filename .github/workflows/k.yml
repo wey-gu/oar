@@ -3,7 +3,7 @@ on: { push: { branches: [kimi-save-check] } }
 permissions: { contents: read }
 jobs:
   go:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-2022, ubuntu-latest], save: [as-is, with-retry] } }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3], os: [windows-latest], save: [as-is, with-retry] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults: { run: { shell: bash } }
@@ -31,4 +31,4 @@ jobs:
                   }
                   await new Promise((r) => setTimeout(r, 10));
                 }`))'
-      - run: cd acct && ROUNDS=400 node --import tsx probe.ts
+      - run: cd acct && ROUNDS=3000 node --import tsx probe.ts
